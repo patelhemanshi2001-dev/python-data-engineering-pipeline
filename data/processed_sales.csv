@@ -1,0 +1,11 @@
+order_id,customer_name,product,quantity,price,total_sales
+101,Alice,Laptop,1,800.0,800.0
+102,Bob,Mouse,2,25.0,50.0
+103,Charlie,Keyboard,1,50.0,50.0
+104,David,Monitor,2,200.0,400.0
+105,Emma,Headphones,3,40.0,120.0
+106,Frank,Laptop,1,800.0,800.0
+107,Grace,Mouse,4,25.0,100.0
+108,Henry,Keyboard,2,50.0,100.0
+109,Isabella,Monitor,1,200.0,200.0
+110,Jack,Headphones,2,40.0,80.0
