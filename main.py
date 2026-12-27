@@ -2,6 +2,7 @@ import csv
 import sqlite3
 from pathlib import Path
 
+
 # ==========================================
 # PROJECT CONFIGURATION
 # ==========================================
@@ -151,7 +152,32 @@ def load_to_database(data):
 
 
 # ==========================================
-# STEP 5: GENERATE SALES REPORT
+# STEP 5: VERIFY SQLITE DATABASE
+# ==========================================
+
+def verify_database():
+    """Verify records stored in SQLite."""
+
+    print("\nVerifying SQLite database...")
+
+    with sqlite3.connect(DATABASE_FILE) as connection:
+
+        cursor = connection.cursor()
+
+        cursor.execute("SELECT COUNT(*) FROM sales")
+        total_records = cursor.fetchone()[0]
+
+        cursor.execute("SELECT SUM(total_sales) FROM sales")
+        total_revenue = cursor.fetchone()[0] or 0
+
+    print(f"Database Records: {total_records}")
+    print(f"Database Revenue: ${total_revenue:.2f}")
+
+    return total_records, total_revenue
+
+
+# ==========================================
+# STEP 6: GENERATE SALES REPORT
 # ==========================================
 
 def generate_report(data):
@@ -187,14 +213,32 @@ def main():
     # Transform
     processed_data = transform_data(raw_data)
 
-    # Load CSV
+    # Load into CSV
     load_to_csv(processed_data)
 
-    # Load SQLite
+    # Load into SQLite
     load_to_database(processed_data)
+
+    # Verify SQLite database
+    db_records, db_revenue = verify_database()
 
     # Generate report
     generate_report(processed_data)
+
+    # Check database results against processed data
+    expected_records = len(processed_data)
+    expected_revenue = round(
+        sum(row["total_sales"] for row in processed_data), 2
+    )
+
+    if (
+        db_records != expected_records
+        or round(db_revenue, 2) != expected_revenue
+    ):
+        raise ValueError(
+            "Database verification failed: "
+            "stored totals do not match processed data."
+        )
 
     print("\nETL Pipeline completed successfully!")
 
